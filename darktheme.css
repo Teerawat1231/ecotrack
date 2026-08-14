@@ -1,41 +1,14 @@
 /* ===== EcoTrack AI — darktheme.css ===== */
-/* Redesign inspired by the reference (dark UI, grid background, pill nav, pricing cards) */
-/* Loaded only on index.php — dashboard.php keeps its own existing theming untouched. */
+/* Structural styling for the newer landing-page components (works in both
+   light and dark mode via CSS variables). Only true light/dark differences
+   are scoped under body.dark-mode — the token redefinitions themselves live
+   in style.css so every var()-based rule site-wide adapts automatically. */
 
-:root {
-    --green-900: #57d98a;
-    --green-700: #6be89c;
-    --green-600: #34c778;
-    --green-500: #4caf6d;
-    --green-100: #163524;
-    --green-50:  #0f1a14;
-    --ink:       #eaf3ee;
-    --muted:     #93a99b;
-    --border:    #223a2c;
-    --dark:      #eef8f1;
-    --white:     #141f18;
-    --shadow:    0 8px 24px rgba(0,0,0,.35);
-}
-
-body {
-    background: #0a100c;
-    background-image:
-        linear-gradient(rgba(87,217,138,.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(87,217,138,.06) 1px, transparent 1px);
-    background-size: 32px 32px;
-}
-
-/* ---------- Hero rework: no gradient band, sits on the same dark grid bg ---------- */
-.hero-section {
-    background: transparent;
-    padding-bottom: 20px;
-}
-.hero-decor, .hero-ground { display: none; }
-
+/* ---------- Hero nav: floating pill, same shape in both themes ---------- */
 .hero-nav {
     max-width: 1300px;
     margin: 18px auto 0;
-    background: rgba(20, 31, 24, .7);
+    background: rgba(255,255,255,.55);
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 12px 22px;
@@ -43,49 +16,38 @@ body {
 }
 .hero-nav .brand-name { color: var(--ink); }
 .hero-nav .main-nav a { color: var(--muted); }
-.hero-nav .main-nav a:hover { color: var(--ink); }
+.hero-nav .main-nav a:hover,
+.hero-nav .main-nav a.active { color: var(--ink); }
 
 .hero-nav-actions { display: flex; align-items: center; gap: 10px; }
 .theme-toggle-btn {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: rgba(255,255,255,.06);
+    background: rgba(0,0,0,.05);
     border: 1px solid var(--border);
     color: var(--ink);
     cursor: pointer;
     font-size: 0.9rem;
 }
 .btn-hero-cta {
-    background: rgba(255,255,255,.06);
+    background: rgba(0,0,0,.05);
     border-color: var(--border);
     color: var(--ink);
 }
-.btn-hero-cta:hover { background: rgba(255,255,255,.12); }
+.btn-hero-cta:hover { background: rgba(0,0,0,.1); }
 
 .hero-badge {
     display: inline-block;
     color: var(--green-700);
     background: var(--green-100);
-    border: 1px solid #1f4a30;
+    border: 1px solid var(--border);
     padding: 5px 14px;
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 700;
     margin-bottom: 16px;
 }
-.hero-text h1 { color: var(--ink); font-size: 2.7rem; }
-.hero-text h1 .accent { color: var(--green-600); }
-.hero-text p { color: var(--muted); }
-
-.btn-hero-primary { background: var(--green-600); color: #06150c; }
-.btn-hero-primary:hover { background: var(--green-700); }
-.btn-hero-outline {
-    background: transparent;
-    color: var(--ink);
-    border: 1px solid var(--border);
-}
-.btn-hero-outline:hover { background: rgba(255,255,255,.06); }
 
 .hero-trust { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
 .avatar-stack { display: flex; }
@@ -93,25 +55,15 @@ body {
     width: 32px; height: 32px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid #0a100c;
+    border: 2px solid var(--green-50);
     margin-left: -10px;
 }
 .avatar-stack img:first-child { margin-left: 0; }
 .hero-trust span { font-size: 0.82rem; color: var(--muted); }
 .hero-trust strong { color: var(--ink); }
 
-.hero-mascot { box-shadow: 0 20px 60px rgba(0,0,0,.5); border-radius: 20px; }
-.hero-card-float { background: rgba(255,255,255,.07); border: 1px solid var(--border); backdrop-filter: blur(6px); }
-
 /* ---------- Section headings ---------- */
-.section-head h2 { color: var(--ink); }
 .muted { color: var(--muted); }
-
-/* ---------- Footer stays a fixed dark surface regardless of token repurposing ---------- */
-.site-footer { background: #0a1410; }
-.footer-col h5 { color: var(--ink); }
-.footer-col a:hover { color: var(--ink); }
-.copyright { background: #0a1410; color: var(--muted); }
 
 /* ---------- Pricing-style role cards ---------- */
 .roles-grid { align-items: stretch; }
@@ -134,22 +86,82 @@ body {
 .role-card ul { flex: 1; margin-bottom: 18px; }
 .role-card li.no { color: var(--muted); }
 .role-card.featured {
-    background: linear-gradient(160deg, #163524 0%, #0f2318 100%);
+    background: linear-gradient(160deg, var(--green-100) 0%, var(--white) 100%);
     border-color: var(--green-600);
 }
-.role-card.featured .role-badge.badge-user { background: rgba(255,255,255,.15); color: #eafbf0; }
-.role-card.featured h4 { color: #eafbf0; }
-.role-card.featured li { color: #d7ede0; }
-.role-card .btn-outline { background: rgba(255,255,255,.05); }
+body.dark-mode .role-card.featured .role-badge.badge-user { background: rgba(255,255,255,.15); color: #eafbf0; }
+body.dark-mode .role-card.featured h4 { color: #eafbf0; }
+body.dark-mode .role-card.featured li { color: #d7ede0; }
+body.dark-mode .role-card .btn-outline { background: rgba(255,255,255,.05); }
 
-/* ---------- Misc surfaces ---------- */
-.problem-card, .card, .feature { background: var(--white); }
-.calc-card select, .calc-card input, .result-box { background: var(--green-50); }
-.hero-nav .main-nav a.active { color: var(--ink); }
+/* Two-card layout (used on roles.php now that Admin was removed) */
+.roles-grid.roles-grid-2 { grid-template-columns: 1fr 1.1fr; max-width: 760px; margin: 0 auto; }
 
+/* ---------- Page header (calculator / problems / tips / roles / about / auth) ---------- */
 .page-header { max-width: 900px; margin: 0 auto; padding: 50px 40px 30px; text-align: center; position: relative; z-index: 2; }
 .page-header .hero-badge { margin-bottom: 14px; }
 .page-header h1 { color: var(--ink); font-size: 2.1rem; margin-bottom: 10px; }
 .page-header p { color: var(--muted); font-size: 0.95rem; max-width: 56ch; margin: 0 auto; }
 
-.step { background: var(--green-50); }
+/* ---------- Auth pages (login / register / forgot password) ---------- */
+.auth-section { display: flex; justify-content: center; padding: 20px 0 60px; }
+.auth-card { width: 100%; max-width: 420px; padding: 32px; }
+.auth-card .stacked-form label { display: block; font-size: 0.82rem; color: var(--muted); margin: 14px 0 5px; }
+.auth-card .stacked-form label:first-child { margin-top: 0; }
+.auth-card .stacked-form input[type="email"],
+.auth-card .stacked-form input[type="password"],
+.auth-card .stacked-form input[type="text"] {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--green-50);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+}
+.auth-row { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 18px; font-size: 0.82rem; }
+.auth-checkbox { display: flex; align-items: flex-start; gap: 6px; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+.auth-checkbox input { margin-top: 3px; }
+.auth-link { color: var(--green-600); font-weight: 600; }
+.auth-link:hover { text-decoration: underline; }
+.auth-note { font-size: 0.74rem; color: var(--muted); margin-top: 14px; text-align: center; }
+.auth-switch { text-align: center; font-size: 0.88rem; color: var(--muted); margin-top: 18px; }
+.auth-switch a { color: var(--green-600); font-weight: 700; }
+.auth-alert { padding: 11px 14px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; }
+.auth-alert-error { background: rgba(220,80,80,.08); color: #b23b3b; border: 1px solid rgba(220,80,80,.25); }
+.auth-alert-success { background: var(--green-100); color: var(--green-700); border: 1px solid var(--border); margin-bottom: 14px; }
+
+/* ================= DARK MODE ONLY ================= */
+body.dark-mode {
+    background-image:
+        linear-gradient(rgba(87,217,138,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(87,217,138,.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+/* Hero band becomes transparent (sits on the same dark grid bg); decorative
+   clouds/ground curve (designed for the light gradient sky) are hidden */
+body.dark-mode .hero-section { background: transparent; padding-bottom: 20px; }
+body.dark-mode .hero-decor,
+body.dark-mode .hero-ground { display: none; }
+
+body.dark-mode .hero-nav { background: rgba(20, 31, 24, .7); }
+body.dark-mode .btn-hero-cta,
+body.dark-mode .theme-toggle-btn { background: rgba(255,255,255,.06); }
+body.dark-mode .btn-hero-cta:hover { background: rgba(255,255,255,.12); }
+
+body.dark-mode .hero-text h1 { font-size: 2.7rem; }
+body.dark-mode .btn-hero-primary { background: var(--green-600); color: #06150c; }
+body.dark-mode .btn-hero-primary:hover { background: var(--green-700); }
+body.dark-mode .btn-hero-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border);
+}
+body.dark-mode .btn-hero-outline:hover { background: rgba(255,255,255,.06); }
+
+body.dark-mode .hero-mascot { box-shadow: 0 20px 60px rgba(0,0,0,.5); border-radius: 20px; }
+body.dark-mode .hero-card-float { background: rgba(255,255,255,.07); border: 1px solid var(--border); backdrop-filter: blur(6px); }
+
+body.dark-mode .auth-alert-error { background: rgba(220,80,80,.12); color: #ff9b9b; border-color: rgba(220,80,80,.3); }

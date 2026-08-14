@@ -8,13 +8,13 @@
     --green-100: #e8f5ec;
     --green-50:  #f3faf5;
     --ink:       #1f2a22;
-    --muted:     #62766a;
+    --muted:     #5b6f64;
     --border:    #d9ebe0;
     --dark:      #16261b;
     --white:     #ffffff;
     --radius:    12px;
     --shadow:    0 2px 10px rgba(27, 58, 43, 0.06);
-    font-family: "Prompt", "Sarabun", "Segoe UI", sans-serif;
+    font-family: "Noto Sans Thai", "Prompt", "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -23,7 +23,14 @@ body {
     margin: 0;
     background: var(--green-50);
     color: var(--ink);
-    line-height: 1.55;
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+    font-family: "Prompt", "Noto Sans Thai", sans-serif;
+    font-weight: 600;
 }
 
 a { text-decoration: none; color: inherit; }
@@ -217,7 +224,8 @@ img { max-width: 100%; display: block; }
 .calc-card label {
     display: block;
     font-size: 0.8rem;
-    color: var(--muted);
+    font-weight: 600;
+    color: var(--ink);
     margin: 10px 0 4px;
 }
 .calc-card select,
@@ -228,6 +236,8 @@ img { max-width: 100%; display: block; }
     border-radius: 8px;
     font-size: 0.9rem;
     background: var(--green-50);
+    color: var(--ink);
+    font-family: inherit;
 }
 .field-row {
     display: grid;
@@ -325,13 +335,13 @@ img { max-width: 100%; display: block; }
     grid-template-columns: 1.4fr 1fr 1fr 1fr;
     gap: 24px;
     padding: 36px 32px;
-    background: var(--green-900);
+    background: #1b3a2b;
     color: #cfe9d8;
     margin-top: 32px;
 }
-.footer-col h5 { color: var(--white); margin-bottom: 10px; font-size: 0.9rem; }
+.footer-col h5 { color: #eafbf0; margin-bottom: 10px; font-size: 0.9rem; }
 .footer-col a, .footer-col p { display: block; font-size: 0.82rem; color: #b9d8c4; margin-bottom: 6px; }
-.footer-col a:hover { color: var(--white); }
+.footer-col a:hover { color: #eafbf0; }
 .brand-col img { width: 34px; margin-bottom: 8px; border-radius: 6px; }
 .socials { display: flex; gap: 10px; margin-top: 6px; }
 .socials a {
@@ -342,35 +352,32 @@ img { max-width: 100%; display: block; }
 }
 .copyright {
     text-align: center;
-    background: var(--green-900);
+    background: #1b3a2b;
     color: #8fb79c;
     font-size: 0.75rem;
     margin: 0;
     padding: 14px 0 20px;
 }
 
-/* ===== Dark mode ===== */
+/* ===== Dark mode (toggle via .theme-toggle-btn, class applied to <body>) ===== */
 body.dark-mode {
-    background: #0f1a13;
-    color: #e6f2ea;
+    --green-900: #57d98a;
+    --green-700: #6be89c;
+    --green-600: #34c778;
+    --green-500: #4caf6d;
+    --green-100: #163524;
+    --green-50:  #0f1a14;
+    --ink:       #eaf3ee;
+    --muted:     #a7c2b3;
+    --border:    #223a2c;
+    --dark:      #eef8f1;
+    --white:     #141f18;
+    --shadow:    0 8px 24px rgba(0,0,0,.35);
+    background: var(--green-50);
+    color: var(--ink);
 }
-body.dark-mode .site-header,
-body.dark-mode .card,
-body.dark-mode .sidebar-card,
-body.dark-mode .feature {
-    background: #16261b;
-    border-color: #24392c;
-    color: #e6f2ea;
-}
-body.dark-mode .calc-card select,
-body.dark-mode .calc-card input,
-body.dark-mode .result-box,
-body.dark-mode .step {
-    background: #1c2e22;
-    border-color: #2a4133;
-    color: #e6f2ea;
-}
-body.dark-mode .btn-outline { background: #16261b; color: #e6f2ea; }
+body.dark-mode .btn-outline { background: rgba(255,255,255,.05); }
+body.dark-mode ::placeholder { color: #6f8a7a; opacity: 1; }
 
 /* ===== Responsive ===== */
 @media (max-width: 1080px) {

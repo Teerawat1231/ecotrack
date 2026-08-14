@@ -33,9 +33,9 @@ if (!isset($_SESSION['auto_delete_days'])) {
 }
 if (!isset($_SESSION['users'])) {
     $_SESSION['users'] = [
-        ['id' => 1, 'name' => 'สมชาย ใจดี',  'email' => 'somchai@example.com', 'role' => 'user'],
-        ['id' => 2, 'name' => 'สมหญิง รักไทย', 'email' => 'somying@example.com', 'role' => 'user'],
-        ['id' => 3, 'name' => 'ผู้ดูแลระบบ',   'email' => 'admin@ecotrackai.com', 'role' => 'admin'],
+        ['id' => 1, 'name' => 'สมชาย ใจดี',  'email' => 'somchai@example.com', 'role' => 'user', 'status' => 'active'],
+        ['id' => 2, 'name' => 'สมหญิง รักไทย', 'email' => 'somying@example.com', 'role' => 'user', 'status' => 'active'],
+        ['id' => 3, 'name' => 'ผู้ดูแลระบบ',   'email' => 'admin@ecotrackai.com', 'role' => 'admin', 'status' => 'active'],
     ];
 }
 if (!isset($_SESSION['appliance_db'])) {
@@ -112,6 +112,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $flash = "เปลี่ยนสิทธิ์ผู้ใช้งานเรียบร้อยแล้ว";
     }
 
+    // Admin: ล็อก/ปลดล็อกบัญชีผู้ใช้งาน
+    if (isset($_POST['toggle_lock_user_id']) && $role === 'admin') {
+        $id = (int)$_POST['toggle_lock_user_id'];
+        foreach ($_SESSION['users'] as &$u) {
+            if ($u['id'] == $id) {
+                $u['status'] = ($u['status'] ?? 'active') === 'active' ? 'locked' : 'active';
+                $flash = $u['status'] === 'locked' ? "ล็อกบัญชีผู้ใช้งานเรียบร้อยแล้ว" : "ปลดล็อกบัญชีผู้ใช้งานเรียบร้อยแล้ว";
+            }
+        }
+        unset($u);
+    }
+
     // Admin: รีเซ็ตรหัสผ่านผู้ใช้งาน
     if (isset($_POST['reset_password_user_id']) && $role === 'admin') {
         $flash = "รีเซ็ตรหัสผ่านให้ผู้ใช้งานเรียบร้อยแล้ว (ระบบได้ส่งรหัสผ่านชั่วคราวทางอีเมล)";
@@ -183,6 +195,9 @@ $role_labels = [
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EcoTrack AI | หน้าแรกตามสิทธิ์ผู้ใช้งาน</title>
 <link rel="icon" href="assets/logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="dashboard.css">
 </head>
@@ -237,8 +252,8 @@ $role_labels = [
                 <li>✔ ดูกราฟสถิติรายวัน/สัปดาห์/เดือน</li>
                 <li>✔ รับคำแนะนำเฉพาะบุคคล</li>
             </ul>
-            <a href="#register" class="btn btn-dark btn-block">สมัครสมาชิก</a>
-            <a href="#login" class="btn btn-outline btn-block">เข้าสู่ระบบ</a>
+            <a href="register.php" class="btn btn-dark btn-block">สมัครสมาชิก</a>
+            <a href="login.php" class="btn btn-outline btn-block">เข้าสู่ระบบ</a>
         </div>
     <?php elseif ($role === 'user'): ?>
         <p class="sidebar-title">เมนูสมาชิก (User)</p>
@@ -289,8 +304,8 @@ $role_labels = [
                 <span class="lock-icon">🔒</span>
                 <p>สมัครสมาชิกหรือเข้าสู่ระบบ เพื่อบันทึกและดูประวัติการใช้ไฟฟ้าย้อนหลัง</p>
                 <div class="hero-actions">
-                    <a href="#login" class="btn btn-dark">เข้าสู่ระบบ</a>
-                    <a href="#register" class="btn btn-outline">สมัครสมาชิก</a>
+                    <a href="login.php" class="btn btn-dark">เข้าสู่ระบบ</a>
+                    <a href="register.php" class="btn btn-outline">สมัครสมาชิก</a>
                 </div>
             </div>
         </div>
@@ -410,9 +425,9 @@ $role_labels = [
     <section class="card" id="manage-users">
         <h3>👥 จัดการผู้ใช้งาน</h3>
         <table class="data-table">
-            <thead><tr><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์ (Role)</th><th>จัดการ</th></tr></thead>
+            <thead><tr><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์ (Role)</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
             <tbody>
-            <?php foreach ($_SESSION['users'] as $u): ?>
+            <?php foreach ($_SESSION['users'] as $u): $status = $u['status'] ?? 'active'; ?>
                 <tr>
                     <td><?php echo htmlspecialchars($u['name']); ?></td>
                     <td><?php echo htmlspecialchars($u['email']); ?></td>
@@ -425,8 +440,10 @@ $role_labels = [
                             <button type="submit" name="change_role_user_id" value="<?php echo $u['id']; ?>" class="btn-icon" title="บันทึกสิทธิ์">💾</button>
                         </form>
                     </td>
+                    <td><span class="status-pill status-<?php echo $status; ?>"><?php echo $status === 'active' ? 'ใช้งานได้' : 'ถูกล็อก'; ?></span></td>
                     <td class="actions-cell">
                         <form method="post" class="inline-form">
+                            <button type="submit" name="toggle_lock_user_id" value="<?php echo $u['id']; ?>" class="btn btn-outline"><?php echo $status === 'active' ? '🔒 ล็อกบัญชี' : '🔓 ปลดล็อก'; ?></button>
                             <button type="submit" name="reset_password_user_id" value="<?php echo $u['id']; ?>" class="btn btn-outline">รีเซ็ตรหัสผ่าน</button>
                             <button type="submit" name="delete_user_id" value="<?php echo $u['id']; ?>" class="btn btn-danger" onclick="return confirm('ยืนยันการลบบัญชีนี้?');">ลบบัญชี</button>
                         </form>

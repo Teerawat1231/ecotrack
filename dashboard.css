@@ -259,6 +259,18 @@ body.role-admin .bar-chart { background: #0f1a14; }
     color: var(--muted);
 }
 
+.status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+.status-active { background: var(--green-100); color: var(--green-700); }
+.status-locked { background: #fbeaea; color: #b23b3b; }
+body.role-admin .status-active { background: #163524; color: #6be89c; }
+body.role-admin .status-locked { background: #3a1c1c; color: #ff9b9b; }
+
 @media (max-width: 900px) {
     .grid-2 { grid-template-columns: 1fr; }
     .role-switch-bar { flex-direction: column; align-items: flex-start; }

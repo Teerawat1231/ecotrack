@@ -9,14 +9,14 @@ include 'includes/nav.php';
     <div class="page-header">
         <span class="hero-badge">สิทธิ์ผู้ใช้งาน</span>
         <h1>สิทธิ์การใช้งานตามระดับผู้ใช้</h1>
-        <p>EcoTrack AI แบ่งสิทธิ์การใช้งานออกเป็น 3 ระดับ เลือกดูตัวอย่างแดชบอร์ดของแต่ละสิทธิ์ได้ด้านล่าง</p>
+        <p>EcoTrack AI แบ่งสิทธิ์การใช้งานออกเป็น 2 ระดับ เลือกดูตัวอย่างแดชบอร์ดของแต่ละสิทธิ์ได้ด้านล่าง</p>
     </div>
 </section>
 
 <main class="landing-main">
 
     <section class="section">
-        <div class="roles-grid">
+        <div class="roles-grid roles-grid-2">
             <div class="role-card">
                 <div class="role-card-top">
                     <span class="role-badge badge-guest">เริ่มต้นฟรี</span>
@@ -43,21 +43,6 @@ include 'includes/nav.php';
                     <li>✔ เปลี่ยนรหัสผ่านของตนเอง</li>
                 </ul>
                 <a href="dashboard.php?role=user" class="btn btn-hero-primary btn-block">ดูตัวอย่างสมาชิก</a>
-            </div>
-            <div class="role-card">
-                <div class="role-card-top">
-                    <span class="role-badge badge-admin">มืออาชีพ</span>
-                    <span class="radio"></span>
-                </div>
-                <h4>Admin — ผู้ดูแลระบบ</h4>
-                <ul>
-                    <li>✔ จัดการบัญชีผู้ใช้งานและสิทธิ์ (Role) ทั้งหมด</li>
-                    <li>✔ รีเซ็ตรหัสผ่านและลบบัญชีผู้ใช้งาน</li>
-                    <li>✔ จัดการฐานข้อมูลเครื่องใช้ไฟฟ้าและอัตราค่าไฟ</li>
-                    <li>✔ จัดการคำแนะนำด้านการประหยัดพลังงาน</li>
-                    <li>✔ ตรวจสอบสถิติการใช้งานระบบภาพรวม</li>
-                </ul>
-                <a href="dashboard.php?role=admin" class="btn btn-outline btn-block">ดูตัวอย่างแอดมิน</a>
             </div>
         </div>
     </section>
