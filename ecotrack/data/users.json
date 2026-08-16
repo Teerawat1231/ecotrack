@@ -1,0 +1,24 @@
+[
+    {
+        "id": 1,
+        "name": "ผู้ดูแลระบบ",
+        "email": "admin@ecotrackai.com",
+        "password_hash": "$2y$10$VC6NvoQ7f4r1yQ7nFtg0.OUsWpn9kOmuHLZuEPMCBnjIZzsJT34Tq",
+        "role": "admin",
+        "status": "active",
+        "profile_image": null,
+        "auto_delete_days": 30,
+        "created_at": "2026-08-16"
+    },
+    {
+        "id": 2,
+        "name": "teerawat",
+        "email": "user@ecotrackai.com",
+        "password_hash": "$2y$10$M14klvgItkZdHSrJliaD0.NZQ.eRmwNYH5JjkPyv6Om4Hmrj4Y1BG",
+        "role": "user",
+        "status": "active",
+        "profile_image": "assets\/uploads\/user_2_1786896674.png",
+        "auto_delete_days": 30,
+        "created_at": "2026-08-16"
+    }
+]
