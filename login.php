@@ -1,6 +1,8 @@
 <?php
-// ===== EcoTrack AI — เข้าสู่ระบบ =====
-session_start();
+// ===== EcoTrack AI — เข้าสู่ระบบ (ของจริง ผูกกับไฟล์ข้อมูลผู้ใช้) =====
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+require_once __DIR__ . '/includes/db.php';
+
 $page_title = 'เข้าสู่ระบบ | EcoTrack AI';
 $active_page = 'login';
 
@@ -16,11 +18,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = "รูปแบบอีเมลไม่ถูกต้อง";
     } else {
-        // ยังไม่มีฐานข้อมูลจริง — จำลองการเข้าสู่ระบบสำเร็จเพื่อสาธิตระบบ
-        $_SESSION['auth_user'] = ['name' => explode('@', $email)[0], 'email' => $email];
-        $_SESSION['role'] = 'user';
-        header('Location: dashboard.php?role=user');
-        exit;
+        $user = db_find_by_email($email);
+        if (!$user) {
+            $error = "ไม่พบบัญชีผู้ใช้งานนี้ในระบบ — ลองสมัครสมาชิกก่อนใช้งาน";
+        } elseif (($user['status'] ?? 'active') === 'locked') {
+            $error = "บัญชีนี้ถูกล็อกโดยผู้ดูแลระบบ กรุณาติดต่อผู้ดูแลระบบ";
+        } elseif (!password_verify($password, $user['password_hash'])) {
+            $error = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+        } else {
+            unset($user['password_hash']);
+            $_SESSION['auth_user'] = $user;
+            $_SESSION['role'] = $user['role'];
+            header('Location: dashboard.php?role=' . urlencode($user['role']));
+            exit;
+        }
     }
 }
 
@@ -47,7 +58,7 @@ include 'includes/nav.php';
 
             <form method="post" class="stacked-form">
                 <label for="email">อีเมล</label>
-                <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                <input type="email" id="email" name="email" placeholder="you@example.com" value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>" required>
 
                 <label for="password">รหัสผ่าน</label>
                 <input type="password" id="password" name="password" placeholder="กรอกรหัสผ่านของคุณ" required>
@@ -60,7 +71,7 @@ include 'includes/nav.php';
                 <button type="submit" class="btn btn-hero-primary btn-block">เข้าสู่ระบบ</button>
             </form>
 
-            <p class="auth-note">*ระบบนี้เป็นเวอร์ชันสาธิต ยังไม่เชื่อมฐานข้อมูลจริง กรอกอีเมล/รหัสผ่านใดก็ได้เพื่อทดลองเข้าสู่ระบบ</p>
+    
 
             <p class="auth-switch">ยังไม่มีบัญชี? <a href="register.php">สมัครสมาชิก</a></p>
         </div>

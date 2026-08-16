@@ -128,8 +128,18 @@ body.role-admin .bar-chart { background: #0f1a14; }
     color: #fff;
     border-radius: var(--radius);
     padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
 }
 .welcome-banner p { color: var(--green-100); margin-top: 4px; }
+.welcome-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255,255,255,.4);
+    flex-shrink: 0;
+}
 
 /* Result boxes reused, "big" variant for dashboard summary rows */
 .result-box.big {

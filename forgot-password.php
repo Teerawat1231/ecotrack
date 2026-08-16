@@ -46,7 +46,6 @@ include 'includes/nav.php';
                     <input type="email" id="email" name="email" placeholder="you@example.com" required>
                     <button type="submit" class="btn btn-hero-primary btn-block">ส่งลิงก์รีเซ็ตรหัสผ่าน</button>
                 </form>
-                <p class="auth-note">*ระบบนี้เป็นเวอร์ชันสาธิต ยังไม่มีการส่งอีเมลจริง</p>
                 <p class="auth-switch">นึกรหัสผ่านได้แล้ว? <a href="login.php">เข้าสู่ระบบ</a></p>
             <?php endif; ?>
         </div>

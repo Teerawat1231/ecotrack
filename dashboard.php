@@ -1,18 +1,22 @@
 <?php
 session_start();
+require_once __DIR__ . '/includes/db.php';
 
 /* ============================================================
-   EcoTrack AI — หน้าแรกตามสิทธิ์ผู้ใช้งาน (Guest / User / Admin)
-   หมายเหตุ: ระบบยังไม่มีฐานข้อมูลจริง จึงจำลองข้อมูลด้วย $_SESSION
-   เพื่อสาธิตการทำงานของแต่ละสิทธิ์ — เมื่อมีระบบ login/DB จริง
-   ค่อยเปลี่ยนไปดึงข้อมูลจากฐานข้อมูลแทน
+   EcoTrack AI — แดชบอร์ดผู้ใช้งาน (User / Admin)
+   ผู้ใช้งานและรหัสผ่านบันทึกจริงใน data/users.json (ผ่าน includes/db.php)
+   ส่วนประวัติ/เครื่องใช้ไฟฟ้าส่วนตัว/ค่าคงที่ของระบบ ยังใช้ session
+   จำลองไปก่อนจนกว่าจะต่อฐานข้อมูลตารางอื่นๆ เพิ่มเติม
    ============================================================ */
 
-// ----- ปุ่มสลับสิทธิ์ (โหมดทดสอบ ใช้แทนระบบ login จริงชั่วคราว) -----
-if (isset($_GET['role']) && in_array($_GET['role'], ['guest', 'user', 'admin'])) {
-    $_SESSION['role'] = $_GET['role'];
+// ----- ต้องเข้าสู่ระบบจริงก่อนถึงจะเข้าแดชบอร์ดได้ -----
+if (empty($_SESSION['auth_user'])) {
+    header('Location: login.php');
+    exit;
 }
-$role = $_SESSION['role'] ?? 'guest';
+$current_user = auth_current_user();
+$role = $current_user['role'];
+
 
 // ----- ข้อมูลจำลอง (mock data) -----
 if (!isset($_SESSION['history'])) {
@@ -29,14 +33,7 @@ if (!isset($_SESSION['my_appliances'])) {
     ];
 }
 if (!isset($_SESSION['auto_delete_days'])) {
-    $_SESSION['auto_delete_days'] = 30;
-}
-if (!isset($_SESSION['users'])) {
-    $_SESSION['users'] = [
-        ['id' => 1, 'name' => 'สมชาย ใจดี',  'email' => 'somchai@example.com', 'role' => 'user', 'status' => 'active'],
-        ['id' => 2, 'name' => 'สมหญิง รักไทย', 'email' => 'somying@example.com', 'role' => 'user', 'status' => 'active'],
-        ['id' => 3, 'name' => 'ผู้ดูแลระบบ',   'email' => 'admin@ecotrackai.com', 'role' => 'admin', 'status' => 'active'],
-    ];
+    $_SESSION['auto_delete_days'] = $current_user['auto_delete_days'] ?? 30;
 }
 if (!isset($_SESSION['appliance_db'])) {
     $_SESSION['appliance_db'] = [
@@ -88,51 +85,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $flash = "แก้ไขข้อมูลเครื่องใช้ไฟฟ้าเรียบร้อยแล้ว";
     }
 
-    // User: เปลี่ยนรหัสผ่าน (mock: รหัสเดิมที่ถูกต้องคือ "1234")
+    // User: เปลี่ยนรหัสผ่าน
     if (isset($_POST['change_password']) && $role === 'user') {
         $old = $_POST['old_password'] ?? '';
         $new = $_POST['new_password'] ?? '';
         $confirm = $_POST['confirm_password'] ?? '';
-        if ($old !== '1234') {
-            $flash = "❌ รหัสผ่านเดิมไม่ถูกต้อง";
-        } elseif ($new === '' || $new !== $confirm) {
+
+        if ($new === '' || $new !== $confirm) {
             $flash = "❌ รหัสผ่านใหม่และการยืนยันไม่ตรงกัน";
+        } elseif (strlen($new) < 6) {
+            $flash = "❌ รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร";
+        } elseif ($current_user) {
+            // ผู้ใช้ที่ล็อกอินจริง — ตรวจกับรหัสผ่านจริงในระบบ
+            $fullUser = db_find_by_id($current_user['id']);
+            if (!$fullUser || !password_verify($old, $fullUser['password_hash'])) {
+                $flash = "❌ รหัสผ่านเดิมไม่ถูกต้อง";
+            } else {
+                db_update_user($current_user['id'], ['password_hash' => password_hash($new, PASSWORD_DEFAULT)]);
+                $flash = "✅ เปลี่ยนรหัสผ่านสำเร็จ";
+            }
         } else {
-            $flash = "✅ เปลี่ยนรหัสผ่านสำเร็จ";
+            // โหมดทดสอบ (ยังไม่ได้ล็อกอินจริง) — ใช้รหัสสาธิต 1234
+            if ($old !== '1234') {
+                $flash = "❌ รหัสผ่านเดิมไม่ถูกต้อง (โหมดทดสอบใช้รหัส 1234)";
+            } else {
+                $flash = "✅ เปลี่ยนรหัสผ่านสำเร็จ (โหมดทดสอบ ไม่ได้บันทึกจริง)";
+            }
         }
     }
 
     // Admin: เปลี่ยนสิทธิ์ผู้ใช้งาน
     if (isset($_POST['change_role_user_id']) && $role === 'admin') {
         $id = (int)$_POST['change_role_user_id'];
-        foreach ($_SESSION['users'] as &$u) {
-            if ($u['id'] == $id) $u['role'] = $_POST['new_role'];
-        }
-        unset($u);
+        db_update_user($id, ['role' => $_POST['new_role']]);
         $flash = "เปลี่ยนสิทธิ์ผู้ใช้งานเรียบร้อยแล้ว";
     }
 
     // Admin: ล็อก/ปลดล็อกบัญชีผู้ใช้งาน
     if (isset($_POST['toggle_lock_user_id']) && $role === 'admin') {
         $id = (int)$_POST['toggle_lock_user_id'];
-        foreach ($_SESSION['users'] as &$u) {
-            if ($u['id'] == $id) {
-                $u['status'] = ($u['status'] ?? 'active') === 'active' ? 'locked' : 'active';
-                $flash = $u['status'] === 'locked' ? "ล็อกบัญชีผู้ใช้งานเรียบร้อยแล้ว" : "ปลดล็อกบัญชีผู้ใช้งานเรียบร้อยแล้ว";
-            }
+        $target = db_find_by_id($id);
+        if ($target) {
+            $newStatus = ($target['status'] ?? 'active') === 'active' ? 'locked' : 'active';
+            db_update_user($id, ['status' => $newStatus]);
+            $flash = $newStatus === 'locked' ? "ล็อกบัญชีผู้ใช้งานเรียบร้อยแล้ว" : "ปลดล็อกบัญชีผู้ใช้งานเรียบร้อยแล้ว";
         }
-        unset($u);
     }
 
-    // Admin: รีเซ็ตรหัสผ่านผู้ใช้งาน
+    // Admin: รีเซ็ตรหัสผ่านผู้ใช้งาน (สุ่มรหัสผ่านชั่วคราวให้จริง)
     if (isset($_POST['reset_password_user_id']) && $role === 'admin') {
-        $flash = "รีเซ็ตรหัสผ่านให้ผู้ใช้งานเรียบร้อยแล้ว (ระบบได้ส่งรหัสผ่านชั่วคราวทางอีเมล)";
+        $id = (int)$_POST['reset_password_user_id'];
+        $temp = substr(bin2hex(random_bytes(4)), 0, 8);
+        db_update_user($id, ['password_hash' => password_hash($temp, PASSWORD_DEFAULT)]);
+        $flash = "รีเซ็ตรหัสผ่านเรียบร้อยแล้ว — รหัสผ่านชั่วคราว: $temp (แจ้งให้ผู้ใช้งานเปลี่ยนรหัสผ่านทันทีหลังเข้าสู่ระบบ)";
     }
 
     // Admin: ลบบัญชีผู้ใช้งาน
     if (isset($_POST['delete_user_id']) && $role === 'admin') {
         $id = (int)$_POST['delete_user_id'];
-        $_SESSION['users'] = array_values(array_filter($_SESSION['users'], fn($u) => $u['id'] != $id));
+        db_delete_user($id);
         $flash = "ลบบัญชีผู้ใช้งานเรียบร้อยแล้ว";
     }
 
@@ -177,7 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // สรุปสถิติสำหรับ Admin (คำนวณจากข้อมูลจำลอง)
-$total_users   = count($_SESSION['users']);
+$total_users   = count(db_load_users());
 $total_kwh_all = array_sum(array_column($_SESSION['history'], 'kwh')) * 18; // จำลองยอดรวมทั้งระบบ
 $total_co2_all = round($total_kwh_all * $_SESSION['co2_factor'], 2);
 $active_today  = max(1, intdiv($total_users, 2));
@@ -220,18 +231,9 @@ $role_labels = [
         <span class="role-badge <?php echo $role_labels[$role]['badge']; ?>">
             <?php echo $role_labels[$role]['name']; ?>
         </span>
+        <a href="logout.php" class="btn btn-outline">🚪 ออกจากระบบ</a>
     </div>
 </header>
-
-<!-- ===== แถบสลับสิทธิ์ (โหมดทดสอบ ใช้ก่อนมีระบบ login จริง) ===== -->
-<div class="role-switch-bar">
-    <span>🧪 โหมดทดสอบ — สลับดูหน้าตามสิทธิ์ผู้ใช้งาน (จะใช้ระบบ login จริงแทนในภายหลัง):</span>
-    <div class="role-switch-buttons">
-        <a href="?role=guest" class="btn <?php echo $role === 'guest' ? 'btn-dark' : 'btn-outline'; ?>">Guest</a>
-        <a href="?role=user"  class="btn <?php echo $role === 'user'  ? 'btn-dark' : 'btn-outline'; ?>">User</a>
-        <a href="?role=admin" class="btn <?php echo $role === 'admin' ? 'btn-dark' : 'btn-outline'; ?>">Admin</a>
-    </div>
-</div>
 
 <?php if ($flash): ?>
 <div class="flash-msg"><?php echo $flash; ?></div>
@@ -239,23 +241,7 @@ $role_labels = [
 
 <div class="layout">
     <aside class="sidebar role-sidebar">
-    <?php if ($role === 'guest'): ?>
-        <p class="sidebar-title">เมนู Guest</p>
-        <ul class="sidebar-menu">
-            <li class="active"><a href="#calc">🧮 คำนวณการใช้ไฟฟ้า</a></li>
-            <li><a href="#history-locked">🔒 ประวัติการใช้งาน</a></li>
-        </ul>
-        <div class="sidebar-card">
-            <p class="sidebar-card-title">สมัครสมาชิกฟรี เพื่อรับสิทธิ์เพิ่ม</p>
-            <ul class="check-list">
-                <li>✔ บันทึกและดูประวัติย้อนหลัง</li>
-                <li>✔ ดูกราฟสถิติรายวัน/สัปดาห์/เดือน</li>
-                <li>✔ รับคำแนะนำเฉพาะบุคคล</li>
-            </ul>
-            <a href="register.php" class="btn btn-dark btn-block">สมัครสมาชิก</a>
-            <a href="login.php" class="btn btn-outline btn-block">เข้าสู่ระบบ</a>
-        </div>
-    <?php elseif ($role === 'user'): ?>
+    <?php if ($role === 'user'): ?>
         <p class="sidebar-title">เมนูสมาชิก (User)</p>
         <ul class="sidebar-menu">
             <li class="active"><a href="#summary">📊 ภาพรวมของฉัน</a></li>
@@ -280,44 +266,16 @@ $role_labels = [
 
     <main class="main-content dash-main">
 
-<?php if ($role === 'guest'): ?>
-
-    <!-- ================= GUEST ================= -->
-    <section class="card" id="calc-permissions">
-        <h3>สิทธิ์การใช้งานของคุณ</h3>
-        <ul class="perm-list">
-            <li class="ok">✔ ใช้งานเครื่องคำนวณการใช้ไฟฟ้าได้ตามปกติ</li>
-            <li class="no">✘ ไม่สามารถดูหรือบันทึกประวัติย้อนหลังได้</li>
-        </ul>
-    </section>
-
-    <section class="grid-2" id="calc">
-        <div class="card">
-            <h3>🧮 คำนวณการใช้ไฟฟ้า</h3>
-            <p class="muted">ทดลองคำนวณได้ทันที โดยไม่ต้องสมัครสมาชิก</p>
-            <a href="index.php#calculator" class="btn btn-dark btn-block">ไปที่เครื่องคำนวณ</a>
-        </div>
-
-        <div class="card locked-card" id="history-locked">
-            <h3>📊 ประวัติการใช้งาน</h3>
-            <div class="locked-overlay">
-                <span class="lock-icon">🔒</span>
-                <p>สมัครสมาชิกหรือเข้าสู่ระบบ เพื่อบันทึกและดูประวัติการใช้ไฟฟ้าย้อนหลัง</p>
-                <div class="hero-actions">
-                    <a href="login.php" class="btn btn-dark">เข้าสู่ระบบ</a>
-                    <a href="register.php" class="btn btn-outline">สมัครสมาชิก</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-<?php elseif ($role === 'user'): ?>
+<?php if ($role === 'user'): ?>
 
     <!-- ================= USER ================= -->
     <section class="welcome-banner" id="summary">
+        <?php if ($current_user): ?>
+            <img src="<?php echo htmlspecialchars(!empty($current_user['profile_image']) ? $current_user['profile_image'] : 'assets/logo.png'); ?>" alt="" class="welcome-avatar">
+        <?php endif; ?>
         <div>
-            <h2>สวัสดี, คุณสมชาย 👋</h2>
-            <p>นี่คือภาพรวมการใช้ไฟฟ้าและประวัติของคุณ</p>
+            <h2>สวัสดี, <?php echo htmlspecialchars($current_user['name'] ?? 'คุณสมชาย'); ?> 👋</h2>
+            <p>นี่คือภาพรวมการใช้ไฟฟ้าและประวัติของคุณ<?php echo $current_user ? '' : ' (โหมดทดสอบ — ยังไม่ได้ล็อกอินจริง)'; ?></p>
         </div>
     </section>
 
@@ -384,7 +342,7 @@ $role_labels = [
             <h3>🔑 เปลี่ยนรหัสผ่าน</h3>
             <form method="post" class="stacked-form">
                 <label>รหัสผ่านเดิม</label>
-                <input type="password" name="old_password" placeholder="กรอกรหัสผ่านเดิม (ตัวอย่าง: 1234)" required>
+                <input type="password" name="old_password" placeholder="<?php echo $current_user ? 'กรอกรหัสผ่านเดิม' : 'กรอกรหัสผ่านเดิม (โหมดทดสอบ: 1234)'; ?>" required>
                 <label>รหัสผ่านใหม่</label>
                 <input type="password" name="new_password" placeholder="กรอกรหัสผ่านใหม่" required>
                 <label>ยืนยันรหัสผ่านใหม่</label>
@@ -427,7 +385,7 @@ $role_labels = [
         <table class="data-table">
             <thead><tr><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์ (Role)</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
             <tbody>
-            <?php foreach ($_SESSION['users'] as $u): $status = $u['status'] ?? 'active'; ?>
+            <?php foreach (db_load_users() as $u): $status = $u['status'] ?? 'active'; ?>
                 <tr>
                     <td><?php echo htmlspecialchars($u['name']); ?></td>
                     <td><?php echo htmlspecialchars($u['email']); ?></td>

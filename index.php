@@ -27,9 +27,6 @@ include 'includes/nav.php';
         </div>
 
         <div class="hero-visual">
-            <div class="hero-card-float card-1"><span class="dot dot-green"></span> คำนวณเสร็จแล้ว <strong>แอร์ห้องนอน</strong></div>
-            <div class="hero-card-float card-2"><span class="dot dot-green"></span> แจ้งเตือนใหม่ <strong>ประหยัดไฟได้ 10%</strong></div>
-            <div class="hero-card-float card-3"><span class="dot dot-amber"></span> กำลังวิเคราะห์ <strong>ข้อมูลรายเดือน</strong></div>
             <img src="assets/logo.png" alt="EcoTrack AI mascot" class="hero-mascot">
         </div>
     </div>

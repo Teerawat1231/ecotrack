@@ -1,6 +1,8 @@
 <?php
-// ===== EcoTrack AI — สมัครสมาชิก =====
-session_start();
+// ===== EcoTrack AI — สมัครสมาชิก (ของจริง สร้างบัญชีถาวร) =====
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+require_once __DIR__ . '/includes/db.php';
+
 $page_title = 'สมัครสมาชิก | EcoTrack AI';
 $active_page = 'register';
 
@@ -20,9 +22,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร";
     } elseif ($password !== $confirm) {
         $error = "รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";
+    } elseif (db_find_by_email($email)) {
+        $error = "อีเมลนี้มีผู้ใช้งานสมัครไว้แล้ว กรุณาเข้าสู่ระบบแทน";
     } else {
-        // ยังไม่มีฐานข้อมูลจริง — จำลองการสมัครสมาชิกสำเร็จเพื่อสาธิตระบบ
-        header('Location: login.php?registered=1');
+        $user = db_create_user($name, $email, $password, 'user');
+        unset($user['password_hash']);
+        $_SESSION['auth_user'] = $user;
+        $_SESSION['role'] = 'user';
+        header('Location: dashboard.php?role=user');
         exit;
     }
 }
@@ -65,7 +72,7 @@ include 'includes/nav.php';
                 <button type="submit" class="btn btn-hero-primary btn-block" style="margin-top:16px;">สมัครสมาชิก</button>
             </form>
 
-            <p class="auth-note">*ระบบนี้เป็นเวอร์ชันสาธิต ยังไม่เชื่อมฐานข้อมูลจริง</p>
+          
 
             <p class="auth-switch">มีบัญชีอยู่แล้ว? <a href="login.php">เข้าสู่ระบบ</a></p>
         </div>
