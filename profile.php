@@ -18,14 +18,19 @@ $success = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_avatar'])) {
     if (empty($_FILES['avatar']['name']) || $_FILES['avatar']['error'] === UPLOAD_ERR_NO_FILE) {
         $error = "กรุณาเลือกไฟล์รูปภาพก่อนอัปโหลด";
+    } elseif ($_FILES['avatar']['error'] === UPLOAD_ERR_INI_SIZE || $_FILES['avatar']['error'] === UPLOAD_ERR_FORM_SIZE) {
+        $error = "ไฟล์มีขนาดใหญ่เกินกว่าที่เซิร์ฟเวอร์อนุญาต กรุณาเลือกไฟล์ที่เล็กลง";
     } elseif ($_FILES['avatar']['error'] !== UPLOAD_ERR_OK) {
-        $error = "อัปโหลดไม่สำเร็จ กรุณาลองใหม่";
+        $error = "อัปโหลดไม่สำเร็จ (รหัสข้อผิดพลาด: " . $_FILES['avatar']['error'] . ") กรุณาลองใหม่";
     } else {
-        $allowed = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
+        $allowedExt = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
         $ext = strtolower(pathinfo($_FILES['avatar']['name'], PATHINFO_EXTENSION));
-        $mime = mime_content_type($_FILES['avatar']['tmp_name']);
 
-        if (!isset($allowed[$ext]) || $mime !== $allowed[$ext]) {
+        // ตรวจว่าเป็นไฟล์รูปภาพจริงด้วย getimagesize (ไม่ต้องพึ่ง extension fileinfo
+        // ซึ่งบาง XAMPP อาจไม่ได้เปิดใช้งานไว้ และทำให้เกิด fatal error ได้)
+        $imgInfo = @getimagesize($_FILES['avatar']['tmp_name']);
+
+        if (!in_array($ext, $allowedExt) || $imgInfo === false) {
             $error = "รองรับเฉพาะไฟล์รูปภาพ JPG, PNG, GIF หรือ WEBP เท่านั้น";
         } elseif ($_FILES['avatar']['size'] > 3 * 1024 * 1024) {
             $error = "ไฟล์ต้องมีขนาดไม่เกิน 3MB";
@@ -33,20 +38,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_avatar'])) {
             $uploadDir = __DIR__ . '/assets/uploads/';
             if (!is_dir($uploadDir)) { @mkdir($uploadDir, 0777, true); }
 
-            $filename = 'user_' . $me['id'] . '_' . time() . '.' . $ext;
-            $destPath = $uploadDir . $filename;
-
-            if (move_uploaded_file($_FILES['avatar']['tmp_name'], $destPath)) {
-                // ลบรูปเก่าของผู้ใช้คนนี้ (ถ้ามี) เพื่อไม่ให้ไฟล์สะสม
-                if (!empty($me['profile_image']) && file_exists(__DIR__ . '/' . $me['profile_image'])) {
-                    @unlink(__DIR__ . '/' . $me['profile_image']);
-                }
-                $relativePath = 'assets/uploads/' . $filename;
-                db_update_user($me['id'], ['profile_image' => $relativePath]);
-                $me = auth_current_user();
-                $success = "อัปเดตรูปโปรไฟล์เรียบร้อยแล้ว";
+            if (!is_writable($uploadDir)) {
+                $error = "โฟลเดอร์ assets/uploads เขียนไฟล์ไม่ได้ กรุณาตั้งค่าสิทธิ์โฟลเดอร์ (chmod 755 หรือมากกว่า) แล้วลองใหม่";
             } else {
-                $error = "ไม่สามารถบันทึกไฟล์ได้ กรุณาตรวจสอบสิทธิ์การเขียนไฟล์ของโฟลเดอร์ assets/uploads";
+                $filename = 'user_' . $me['id'] . '_' . time() . '.' . $ext;
+                $destPath = $uploadDir . $filename;
+
+                if (move_uploaded_file($_FILES['avatar']['tmp_name'], $destPath)) {
+                    // ลบรูปเก่าของผู้ใช้คนนี้ (ถ้ามี) เพื่อไม่ให้ไฟล์สะสม
+                    if (!empty($me['profile_image']) && file_exists(__DIR__ . '/' . $me['profile_image'])) {
+                        @unlink(__DIR__ . '/' . $me['profile_image']);
+                    }
+                    $relativePath = 'assets/uploads/' . $filename;
+                    db_update_user($me['id'], ['profile_image' => $relativePath]);
+                    $me = auth_current_user();
+                    $success = "อัปเดตรูปโปรไฟล์เรียบร้อยแล้ว";
+                } else {
+                    $error = "ไม่สามารถบันทึกไฟล์ได้ กรุณาตรวจสอบสิทธิ์การเขียนไฟล์ของโฟลเดอร์ assets/uploads";
+                }
             }
         }
     }
@@ -88,7 +97,7 @@ include 'includes/nav.php';
             <?php endif; ?>
 
             <div class="profile-avatar-wrap">
-                <img src="<?php echo htmlspecialchars($avatarSrc); ?>?t=<?php echo time(); ?>" alt="รูปโปรไฟล์" class="profile-avatar-big">
+                <img src="<?php echo htmlspecialchars($avatarSrc); ?>?t=<?php echo time(); ?>" alt="รูปโปรไฟล์" class="profile-avatar-big" onerror="this.onerror=null;this.src='assets/logo.png';">
             </div>
 
             <form method="post" enctype="multipart/form-data" class="stacked-form">

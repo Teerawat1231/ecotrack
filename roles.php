@@ -42,7 +42,7 @@ include 'includes/nav.php';
                     <li>✔ แก้ไขข้อมูลเครื่องใช้ไฟฟ้าที่บันทึกไว้</li>
                     <li>✔ เปลี่ยนรหัสผ่านของตนเอง</li>
                 </ul>
-                <a href="dashboard.php?role=user" class="btn btn-hero-primary btn-block">ดูตัวอย่างสมาชิก</a>
+                <a href="register.php" class="btn btn-hero-primary btn-block">สมัครสมาชิกฟรี</a>
             </div>
         </div>
     </section>

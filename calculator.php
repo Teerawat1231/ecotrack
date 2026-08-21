@@ -4,6 +4,7 @@ $page_title = 'คำนวณไฟฟ้า | EcoTrack AI';
 $active_page = 'calculator';
 include 'includes/head.php';
 include 'includes/nav.php';
+require_once __DIR__ . '/includes/db.php';
 
 $rate_per_kwh = 4.18;
 $co2_per_kwh  = 0.4999;
@@ -28,6 +29,9 @@ $watt  = "";
 $hours = "";
 $days  = "";
 $calculated = false;
+$saved_to_history = false;
+
+$me = !empty($_SESSION['auth_user']) ? auth_current_user() : null;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["calculate"])) {
     $selected_device = $_POST["device"] ?? "";
@@ -40,6 +44,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["calculate"])) {
         $cost_baht = $kwh_used * $rate_per_kwh;
         $co2_kg    = $kwh_used * $co2_per_kwh;
         $calculated = true;
+
+        // สมาชิกที่ล็อกอินอยู่ — บันทึกผลคำนวณลงประวัติการใช้งานจริงทันที
+        if ($me) {
+            $deviceLabel = $appliances[$selected_device]['label'] ?? null;
+            if (!$deviceLabel || $selected_device === '') {
+                $deviceLabel = 'เครื่องใช้ไฟฟ้า (กำหนดเอง)';
+            }
+            db_add_usage($me['id'], $deviceLabel, $watt, $hours, $days, $kwh_used, $cost_baht, $co2_kg);
+            $saved_to_history = true;
+        }
     }
 }
 
@@ -120,7 +134,12 @@ function fmt($n) {
                     <span class="result-unit">เทียบเมื่อวาน</span>
                 </div>
             </div>
-            <a href="dashboard.php" class="btn btn-green btn-block">ดูประวัติการใช้ทั้งหมด ›</a>
+            <a href="account.php" class="btn btn-green btn-block">ดูประวัติการใช้ทั้งหมด ›</a>
+            <?php if ($saved_to_history): ?>
+                <p class="note">✅ บันทึกผลคำนวณนี้ลงในประวัติการใช้งานของคุณแล้ว</p>
+            <?php elseif ($calculated && !$me): ?>
+                <p class="note">ℹ️ <a href="login.php" class="auth-link">เข้าสู่ระบบ</a> เพื่อบันทึกผลคำนวณนี้ลงในประวัติการใช้งานของคุณ</p>
+            <?php endif; ?>
         </div>
 
         <!-- แนะนำการประหยัดไฟ -->

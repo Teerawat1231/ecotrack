@@ -14,7 +14,7 @@ include 'includes/nav.php';
                ที่ปรับให้เหมาะกับพฤติกรรมการใช้ไฟของคุณโดยเฉพาะ</p>
             <div class="hero-actions">
                 <a href="calculator.php" class="btn btn-hero-primary">เริ่มคำนวณการใช้ไฟฟ้า</a>
-                <a href="dashboard.php" class="btn btn-hero-outline">ดูตัวอย่างแดชบอร์ด</a>
+                <a href="login.php" class="btn btn-hero-outline">เข้าสู่ระบบ / สมัครสมาชิก</a>
             </div>
             <div class="hero-trust">
                 <div class="avatar-stack">

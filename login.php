@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             unset($user['password_hash']);
             $_SESSION['auth_user'] = $user;
             $_SESSION['role'] = $user['role'];
-            header('Location: dashboard.php?role=' . urlencode($user['role']));
+            header('Location: ' . ($user['role'] === 'admin' ? 'dashboard.php' : 'account.php'));
             exit;
         }
     }
@@ -71,7 +71,9 @@ include 'includes/nav.php';
                 <button type="submit" class="btn btn-hero-primary btn-block">เข้าสู่ระบบ</button>
             </form>
 
-    
+            <p class="auth-note">ทดลองเข้าสู่ระบบด้วยบัญชีตัวอย่าง:<br>
+                สมาชิก — user@ecotrackai.com / user1234<br>
+                แอดมิน — admin@ecotrackai.com / admin1234</p>
 
             <p class="auth-switch">ยังไม่มีบัญชี? <a href="register.php">สมัครสมาชิก</a></p>
         </div>

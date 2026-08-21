@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($user['password_hash']);
         $_SESSION['auth_user'] = $user;
         $_SESSION['role'] = 'user';
-        header('Location: dashboard.php?role=user');
+        header('Location: account.php');
         exit;
     }
 }
@@ -72,7 +72,7 @@ include 'includes/nav.php';
                 <button type="submit" class="btn btn-hero-primary btn-block" style="margin-top:16px;">สมัครสมาชิก</button>
             </form>
 
-          
+            <p class="auth-note">*บัญชีจะถูกบันทึกไว้จริงในระบบ (ไฟล์ data/users.json) และใช้เข้าสู่ระบบได้ทันทีหลังสมัคร</p>
 
             <p class="auth-switch">มีบัญชีอยู่แล้ว? <a href="login.php">เข้าสู่ระบบ</a></p>
         </div>
