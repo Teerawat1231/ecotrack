@@ -38,7 +38,7 @@ $tips = [
     </section>
 
     <section class="section" style="text-align:center;">
-        <a href="calculator.php" class="btn btn-hero-primary">เริ่มคำนวณการใช้ไฟฟ้า</a>
+        <a href="calculator.php" class="btn btn-dark">เริ่มคำนวณการใช้ไฟฟ้า</a>
     </section>
 
 <?php include 'includes/footer.php'; ?>

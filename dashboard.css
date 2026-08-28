@@ -19,44 +19,13 @@ body.role-user .role-sidebar {
 }
 body.role-user .role-sidebar .sidebar-title { color: var(--green-700); }
 
-/* Admin: dark "control panel" theme, visually distinct from member area */
-body.role-admin { background: #0f1a14; }
-body.role-admin .role-header {
-    background: #10201a;
-    border-bottom-color: #1e3527;
-}
-body.role-admin .role-header .brand-name,
-body.role-admin .role-header .main-nav a { color: #eaf5ee; }
-body.role-admin .role-header .main-nav a.active,
-body.role-admin .role-header .main-nav a:hover { color: #8fe0ab; border-bottom-color: #8fe0ab; }
-body.role-admin .role-switch-bar,
-body.role-admin .flash-msg { background: #16261b; color: #cfe9d8; border-color: #24392c; }
-
-body.role-admin .role-sidebar {
-    background: #16261b;
-    border-radius: var(--radius);
-    padding: 18px;
-    align-self: flex-start;
-}
-body.role-admin .role-sidebar .sidebar-title { color: #8fe0ab; }
-body.role-admin .role-sidebar .sidebar-menu li a { color: #cfe9d8; }
+/* Admin sidebar accent (color only — brightness is controlled by the
+   site-wide light/dark toggle via body.dark-mode, not hardcoded here) */
 body.role-admin .role-sidebar .sidebar-menu li.active a,
-body.role-admin .role-sidebar .sidebar-menu li a:hover { background: #1f3a29; color: #fff; }
-
-body.role-admin .dash-main .card,
-body.role-admin .dash-main .result-box.big {
-    background: #16261b;
-    border-color: #24392c;
-    color: #e6f2ea;
+body.role-admin .role-sidebar .sidebar-menu li a:hover {
+    background: var(--green-100);
+    color: var(--green-700);
 }
-body.role-admin .dash-main .data-table th { color: #8fb79c; border-color: #24392c; }
-body.role-admin .dash-main .data-table td { border-color: #24392c; }
-body.role-admin .dash-main .data-table input,
-body.role-admin .dash-main .data-table select,
-body.role-admin .dash-main .stacked-form input { background: #0f1a14; border-color: #24392c; color: #e6f2ea; }
-body.role-admin .dash-main h3 { color: #eaf5ee; }
-body.role-admin .muted { color: #8fb79c; }
-body.role-admin .bar-chart { background: #0f1a14; }
 
 .role-badge {
     padding: 6px 14px;
@@ -278,8 +247,22 @@ body.role-admin .bar-chart { background: #0f1a14; }
 }
 .status-active { background: var(--green-100); color: var(--green-700); }
 .status-locked { background: #fbeaea; color: #b23b3b; }
-body.role-admin .status-active { background: #163524; color: #6be89c; }
-body.role-admin .status-locked { background: #3a1c1c; color: #ff9b9b; }
+
+/* ปุ่มลอย copyright ให้อยู่ล่างสุดของหน้าจอเสมอ แม้เนื้อหาในหน้าจะสั้น */
+body.role-user,
+body.role-admin {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+body.role-user .layout,
+body.role-admin .layout {
+    flex: 1 0 auto;
+}
+body.role-user .copyright,
+body.role-admin .copyright {
+    flex-shrink: 0;
+}
 
 @media (max-width: 900px) {
     .grid-2 { grid-template-columns: 1fr; }
