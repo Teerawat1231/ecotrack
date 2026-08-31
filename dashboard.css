@@ -124,6 +124,7 @@ body.role-admin .role-sidebar .sidebar-menu li a:hover {
 .result-box.big .result-value { font-size: 1.5rem; }
 
 /* Tables */
+.table-scroll { overflow-x: auto; }
 .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -133,14 +134,17 @@ body.role-admin .role-sidebar .sidebar-menu li a:hover {
     text-align: left;
     color: var(--muted);
     font-weight: 600;
-    padding: 8px 6px;
+    padding: 8px 10px;
     border-bottom: 1px solid var(--border);
     font-size: 0.78rem;
+    white-space: nowrap;
 }
+.th-sub { font-weight: 400; font-size: 0.68rem; opacity: .75; }
 .data-table td {
-    padding: 8px 6px;
+    padding: 8px 10px;
     border-bottom: 1px solid var(--border);
     vertical-align: middle;
+    white-space: nowrap;
 }
 .data-table input, .data-table select {
     width: 100%;
@@ -168,14 +172,17 @@ body.role-admin .role-sidebar .sidebar-menu li a:hover {
 .add-form { margin-top: 12px; }
 
 /* Forms */
-.stacked-form label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+.stacked-form label { display: block; font-size: 0.86rem; font-weight: 600; color: var(--ink); margin: 14px 0 6px; }
+.stacked-form label:first-child { margin-top: 0; }
 .stacked-form input {
     width: 100%;
-    padding: 9px 10px;
+    padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--green-50);
-    font-size: 0.9rem;
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-family: inherit;
 }
 .radio-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
 .radio-pill {
