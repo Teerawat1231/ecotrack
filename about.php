@@ -50,7 +50,7 @@ include 'includes/nav.php';
 
     <section class="section card">
         <h3>📞 ติดต่อเรา</h3>
-        <p class="muted">✉️ contact@ecotrackai.com &nbsp;·&nbsp; 📞 02-213-4567 &nbsp;·&nbsp; 📍 กรุงเทพมหานคร ประเทศไทย</p>
+        <p class="muted">✉️ atommahayotee@gmail.com &nbsp;·&nbsp; 📞 02-213-4567 &nbsp;·&nbsp; 📍 กรุงเทพมหานคร ประเทศไทย</p>
     </section>
 
 <?php include 'includes/footer.php'; ?>

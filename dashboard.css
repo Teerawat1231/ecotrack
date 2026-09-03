@@ -148,11 +148,14 @@ body.role-admin .role-sidebar .sidebar-menu li a:hover {
 }
 .data-table input, .data-table select {
     width: 100%;
-    padding: 6px 8px;
+    padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--green-50);
-    font-size: 0.85rem;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
 }
 .btn-icon {
     background: none;
